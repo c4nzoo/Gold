@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AURUM">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>AURUM · Altın Fiyatları</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ====== FARBEN & GRUNDLAGEN ====== */
+  :root{
+    --bg:#0a0a0b;
+    --card:#121214;
+    --line:rgba(212,175,55,.16);
+    --gold:#d4af37;
+    --gold-light:#f1d78a;
+    --text:#f4f1ea;
+    --muted:#8b877f;
+    --up:#3ecf8e;
+    --down:#ff5a5f;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--text)}
+  body{
+    font-family:Inter,system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding:calc(env(safe-area-inset-top) + 22px) 18px calc(env(safe-area-inset-bottom) + 28px);
+    min-height:100vh;
+    background:radial-gradient(ellipse at top,rgba(212,175,55,.08),transparent 60%) var(--bg);
+  }
+  .wrap{max-width:760px;margin:0 auto}
+  .serif{font-family:"Cormorant Garamond",Georgia,serif}
+  .gold-text{
+    background:linear-gradient(135deg,var(--gold-light),var(--gold) 55%,#a8842a);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+
+  /* ====== KOPFZEILE ====== */
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
+  .logo{font-size:30px;letter-spacing:.32em;font-weight:600}
+  .sub{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+  .toggle{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px}
+  .toggle button{
+    background:none;border:0;color:var(--muted);font:600 14px Inter,sans-serif;
+    width:42px;height:32px;border-radius:999px;cursor:pointer;
+  }
+  .toggle button.on{background:var(--gold);color:#111}
+
+  /* ====== GROSSE KARTE (Gram Altın) ====== */
+  .hero{
+    border:1px solid var(--line);border-radius:22px;padding:24px 22px;
+    background:linear-gradient(160deg,#17150f,#0f0f10 60%);
+    margin-bottom:14px;
+  }
+  .label{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+  .hero-name{font-size:26px;margin-top:4px}
+  .hero-price{font-size:46px;font-weight:600;margin:14px 0 6px;letter-spacing:-.01em;line-height:1}
+  .hero .row2{margin-top:20px}
+
+  /* ====== PFEIL ====== */
+  .chg{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:15px;
+       padding:6px 12px;border-radius:999px}
+  .chg.up{color:var(--up);background:rgba(62,207,142,.1)}
+  .chg.down{color:var(--down);background:rgba(255,90,95,.1)}
+  .chg.flat{color:var(--muted);background:rgba(255,255,255,.05)}
+  .chg .arrow{font-size:18px;line-height:1}
+
+  /* ====== ANKAUF / VERKAUF ====== */
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .box{background:rgba(255,255,255,.03);border-radius:14px;padding:12px 14px}
+  .box .v{font-size:18px;font-weight:600;margin-top:4px}
+  .box .hint{font-size:11px;color:var(--muted);margin-top:2px}
+
+  .info{font-size:12.5px;color:var(--muted);line-height:1.55;margin:18px 4px 26px}
+  .info b{color:var(--text);font-weight:500}
+
+  /* ====== LISTE ====== */
+  h2{font-size:22px;font-weight:600;margin:0 4px 12px}
+  .grid{display:grid;gap:12px}
+  @media(min-width:700px){.grid{grid-template-columns:1fr 1fr}}
+  .card{border:1px solid var(--line);border-radius:18px;padding:18px;background:var(--card)}
+  .card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px}
+  .name{font-size:21px;font-weight:600}
+  .de{font-size:12px;color:var(--muted);margin-top:2px}
+
+  .btc{margin-top:26px;background:linear-gradient(160deg,#16130c,#101011)}
+  .btc .big{font-size:30px;font-weight:600;margin-top:4px}
+
+  footer{text-align:center;font-size:11.5px;color:var(--muted);margin-top:30px;line-height:1.7}
+  .status{display:inline-flex;align-items:center;gap:7px}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--up)}
+  .dot.off{background:var(--down)}
+
+  /* Ganz wenig Animation: sanftes Einblenden */
+  .fade{animation:fade .5s ease both}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* ====== INSTALL-HINWEIS (nur Handy im Browser) ====== */
+  #gate{display:none;min-height:85vh;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 10px}
+  #gate .icon{width:92px;height:92px;border-radius:22px;margin-bottom:24px;box-shadow:0 10px 40px rgba(212,175,55,.2)}
+  #gate h1{font-size:34px;letter-spacing:.25em;font-weight:600}
+  #gate p{color:var(--muted);font-size:15px;line-height:1.6;margin-top:14px;max-width:320px}
+  .steps{margin-top:26px;text-align:left;border:1px solid var(--line);border-radius:18px;padding:18px 20px;max-width:340px;width:100%}
+  .steps li{list-style:none;display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.5;padding:7px 0}
+  .steps .n{flex:0 0 26px;height:26px;border-radius:50%;background:var(--gold);color:#111;font-weight:600;font-size:13px;display:grid;place-items:center}
+  #installBtn{display:none;margin-top:22px;background:var(--gold);color:#111;border:0;border-radius:999px;font:600 16px Inter,sans-serif;padding:15px 34px;cursor:pointer}
+</style>
+</head>
+<body>
+
+<!-- ============ INSTALL-HINWEIS ============ -->
+<div id="gate">
+  <img class="icon" src="icon-192.png" alt="">
+  <h1 class="serif gold-text">AURUM</h1>
+  <p>Damit die App läuft, füge sie zu deinem Home-Bildschirm hinzu.</p>
+  <button id="installBtn">App installieren</button>
+  <ul class="steps" id="steps"></ul>
+</div>
+
+<!-- ============ APP ============ -->
+<div class="wrap" id="app" style="display:none">
+  <header>
+    <div>
+      <div class="logo serif gold-text">AURUM</div>
+      <div class="sub">Altın Fiyatları</div>
+    </div>
+    <div class="toggle">
+      <button data-cur="TRY">₺</button>
+      <button data-cur="EUR">€</button>
+    </div>
+  </header>
+
+  <section class="hero fade" id="hero"></section>
+
+  <p class="info">
+    <b>Ankauf</b> = so viel bekommst du, wenn du verkaufst.<br>
+    <b>Verkauf</b> = so viel zahlst du, wenn du kaufst.
+  </p>
+
+  <h2 class="serif">Alle Goldsorten</h2>
+  <div class="grid" id="list"></div>
+
+  <section class="card btc fade" id="btc"></section>
+
+  <footer>
+    <div class="status"><span class="dot" id="dot"></span><span id="stand">Lade Preise …</span></div><br>
+    Richtwerte – beim Juwelier können Preise abweichen.<br>
+    Quellen: Truncgil Finans · CoinGecko
+  </footer>
+</div>
+
+<script>
+/* =========================================================
+   EINSTELLUNGEN – hier kannst du Sorten ein-/ausblenden
+   ========================================================= */
+const GOLD = [
+  { key:"gram-altin",        name:"Gram Altın",     de:"1 Gramm Gold (24 Karat)" },   // große Karte oben
+  { key:"ceyrek-altin",      name:"Çeyrek Altın",   de:"Viertel-Goldmünze" },
+  { key:"yarim-altin",       name:"Yarım Altın",    de:"Halbe Goldmünze" },
+  { key:"tam-altin",         name:"Tam Altın",      de:"Ganze Goldmünze" },
+  { key:"cumhuriyet-altini", name:"Cumhuriyet Altını", de:"Republik-Goldmünze" },
+  { key:"ata-altin",         name:"Ata Altın",      de:"Ata-Goldmünze" },
+  { key:"22-ayar-bilezik",   name:"22 Ayar Bilezik", de:"Armreif-Gold 22 Karat · pro Gramm" },
+  { key:"18-ayar-altin",     name:"18 Ayar Altın",  de:"18 Karat (750) · pro Gramm" },
+  { key:"14-ayar-altin",     name:"14 Ayar Altın",  de:"14 Karat (585) · pro Gramm" },
+  { key:"resat-altin",       name:"Reşat Altın",    de:"Reşat-Goldmünze" },
+  { key:"hamit-altin",       name:"Hamit Altın",    de:"Hamit-Goldmünze" },
+  { key:"ikibucuk-altin",    name:"İkibuçuk Altın", de:"2,5er Goldmünze" },
+  { key:"besli-altin",       name:"Beşli Altın",    de:"5er Goldmünze" },
+  { key:"gremse-altin",      name:"Gremse Altın",   de:"Große Ziermünze" },
+  { key:"gram-has-altin",    name:"Has Altın",      de:"Reines Gold (Has) · pro Gramm" },
+];
+const REFRESH_SEKUNDEN = 60;
+
+/* =========================================================
+   HANDY-CHECK: Auf dem Handy nur als Home-Bildschirm-App
+   ========================================================= */
+const ua = navigator.userAgent;
+const isIOS = /iPhone|iPod/.test(ua);
+const isAndroidPhone = /Android/.test(ua) && /Mobile/.test(ua);
+const isPhone = isIOS || isAndroidPhone;
+// App erkannt, wenn: vom Home-Bildschirm gestartet (?app=1), im App-Modus oder iPhone-Web-App
+const isApp =
+  new URLSearchParams(location.search).has("app") ||
+  ["standalone", "fullscreen", "minimal-ui", "window-controls-overlay"].some(m => matchMedia(`(display-mode: ${m})`).matches) ||
+  navigator.standalone === true ||
+  document.referrer.startsWith("android-app://");
+
+if (isPhone && !isApp) {
+  document.getElementById("gate").style.display = "flex";
+  const steps = document.getElementById("steps");
+  steps.innerHTML = isIOS
+    ? `<li><span class="n">1</span>Tippe unten auf das Teilen-Symbol <b>⬆︎</b></li>
+       <li><span class="n">2</span>Wähle <b>„Zum Home-Bildschirm“</b></li>
+       <li><span class="n">3</span>Tippe auf <b>„Hinzufügen“</b> und öffne AURUM</li>`
+    : `<li><span class="n">1</span>Tippe oben rechts auf <b>⋮</b></li>
+       <li><span class="n">2</span>Wähle <b>„App installieren“</b> oder <b>„Zum Startbildschirm“</b></li>
+       <li><span class="n">3</span>Öffne AURUM vom Home-Bildschirm</li>`;
+
+  // Android/Chrome: echter Installieren-Button
+  let promptEvent;
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault(); promptEvent = e;
+    document.getElementById("installBtn").style.display = "inline-block";
+  });
+  document.getElementById("installBtn").onclick = () => promptEvent && promptEvent.prompt();
+} else {
+  document.getElementById("app").style.display = "block";
+  start();
+}
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+
+/* =========================================================
+   APP-LOGIK
+   ========================================================= */
+let currency = localStorage.getItem("aurum-cur") || "TRY";
+let data = null, btc = null, eurRate = null;
+
+function start() {
+  document.querySelectorAll(".toggle button").forEach(b => {
+    b.onclick = () => { currency = b.dataset.cur; localStorage.setItem("aurum-cur", currency); render(); };
+  });
+  // Letzte Daten sofort zeigen (auch offline)
+  try {
+    const saved = JSON.parse(localStorage.getItem("aurum-data"));
+    if (saved) { data = saved.data; btc = saved.btc; eurRate = saved.eurRate; render(); }
+  } catch (e) {}
+  load();
+  setInterval(load, REFRESH_SEKUNDEN * 1000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+}
+
+// Holt JSON – falls direkt blockiert, über einen Umweg (Proxy)
+async function getJSON(url) {
+  try {
+    const r = await fetch(url, { cache: "no-store" });
+    if (!r.ok) throw 0;
+    return await r.json();
+  } catch (e) {
+    const r = await fetch("https://api.allorigins.win/raw?url=" + encodeURIComponent(url), { cache: "no-store" });
+    return await r.json();
+  }
+}
+
+async function load() {
+  try {
+    const [gold, coin] = await Promise.all([
+      getJSON("https://finans.truncgil.com/today.json"),
+      getJSON("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=eur,try&include_24hr_change=true").catch(() => null)
+    ]);
+    data = gold;
+    eurRate = num(gold.EUR["Satış"]);
+    if (coin) btc = coin.bitcoin;
+    localStorage.setItem("aurum-data", JSON.stringify({ data, btc, eurRate }));
+    setStatus(true);
+    render();
+  } catch (e) {
+    setStatus(false);
+  }
+}
+
+// "6.078,56" -> 6078.56   |   "%-0,30" -> -0.3
+function num(s) {
+  return parseFloat(String(s).replace("%", "").replace(/\./g, "").replace(",", "."));
+}
+
+function money(tl) {
+  const v = currency === "EUR" ? tl / eurRate : tl;
+  const digits = v >= 100000 ? 0 : 2;
+  return v.toLocaleString("de-DE", { minimumFractionDigits: digits, maximumFractionDigits: digits })
+         + (currency === "EUR" ? " €" : " ₺");
+}
+
+function arrow(pct) {
+  const cls = pct > 0 ? "up" : pct < 0 ? "down" : "flat";
+  const sym = pct > 0 ? "▲" : pct < 0 ? "▼" : "■";
+  const txt = (pct > 0 ? "+" : "") + pct.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " %";
+  return `<span class="chg ${cls}"><span class="arrow">${sym}</span>${txt}</span>`;
+}
+
+function prices(item) {
+  return `<div class="row2">
+      <div class="box"><div class="label">Ankauf</div><div class="v">${money(num(item["Alış"]))}</div><div class="hint">du verkaufst</div></div>
+      <div class="box"><div class="label">Verkauf</div><div class="v">${money(num(item["Satış"]))}</div><div class="hint">du kaufst</div></div>
+    </div>`;
+}
+
+function render() {
+  if (!data) return;
+  document.querySelectorAll(".toggle button").forEach(b => b.classList.toggle("on", b.dataset.cur === currency));
+
+  // Große Karte
+  const [first, ...rest] = GOLD.filter(g => data[g.key]);
+  const h = data[first.key];
+  document.getElementById("hero").innerHTML = `
+    <div class="label">Heute</div>
+    <div class="hero-name serif">${first.name}</div>
+    <div class="hero-price gold-text">${money(num(h["Satış"]))}</div>
+    ${arrow(num(h["Değişim"]))}
+    ${prices(h)}`;
+
+  // Liste
+  document.getElementById("list").innerHTML = rest.map((g, i) => {
+    const it = data[g.key];
+    return `<div class="card fade" style="animation-delay:${i * 30}ms">
+      <div class="card-top">
+        <div><div class="name serif">${g.name}</div><div class="de">${g.de}</div></div>
+        ${arrow(num(it["Değişim"]))}
+      </div>
+      ${prices(it)}
+    </div>`;
+  }).join("");
+
+  // Bitcoin
+  const btcBox = document.getElementById("btc");
+  if (btc) {
+    const p = currency === "EUR" ? btc.eur : btc.try;
+    const c = currency === "EUR" ? btc.eur_24h_change : btc.try_24h_change;
+    btcBox.innerHTML = `
+      <div class="card-top" style="margin-bottom:0">
+        <div>
+          <div class="label">Extra · 24 Std.</div>
+          <div class="name serif" style="margin-top:4px">₿ Bitcoin</div>
+          <div class="big gold-text">${p.toLocaleString("de-DE", { maximumFractionDigits: 0 })} ${currency === "EUR" ? "€" : "₺"}</div>
+        </div>
+        ${arrow(c)}
+      </div>`;
+    btcBox.style.display = "block";
+  } else btcBox.style.display = "none";
+
+  // Stand
+  const d = (data.Update_Date || "").split(" ");
+  document.getElementById("stand").textContent =
+    d.length === 2 ? `Stand: ${d[0].split("-").reverse().join(".")} · ${d[1].slice(0, 5)} Uhr (TR)` : "Aktuell";
+}
+
+function setStatus(online) {
+  document.getElementById("dot").classList.toggle("off", !online);
+  if (!online) document.getElementById("stand").textContent = "Offline – letzte gespeicherte Preise";
+}
+</script>
+</body>
+</html>
